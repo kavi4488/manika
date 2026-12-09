@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Happy Birthday Manika ❤️</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Quicksand:wght@600;700&display=swap');
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body, html {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background-color: #050208;
+    font-family: 'Quicksand', sans-serif;
+    color: #fff;
+  }
+
+  canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+  }
+
+  /* Tap to Start Overlay */
+  #start-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 2, 8, 0.92);
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    cursor: pointer;
+    transition: opacity 0.8s ease;
+  }
+
+  .heart-pulse {
+    font-size: 60px;
+    animation: pulse 1.2s infinite;
+    margin-bottom: 15px;
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.2); }
+  }
+
+  #start-overlay h2 {
+    font-family: 'Fredoka', sans-serif;
+    color: #ff69b4;
+    font-size: 1.6rem;
+    letter-spacing: 1px;
+  }
+
+  #start-overlay p {
+    color: #ddd;
+    font-size: 0.95rem;
+    margin-top: 8px;
+  }
+
+  /* Stage 2: Cute Character & Happy Birthday */
+  #stage-character {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 1s ease;
+    pointer-events: none;
+  }
+
+  #stage-character img {
+    width: 220px;
+    height: 220px;
+    object-fit: contain;
+    border-radius: 20px;
+    filter: drop-shadow(0 0 20px rgba(255, 105, 180, 0.5));
+  }
+
+  #stage-character h1 {
+    font-family: 'Fredoka', sans-serif;
+    font-size: 2.5rem;
+    color: #ff69b4;
+    text-shadow: 0 0 15px #ff1493, 0 0 30px #ff69b4;
+    margin-top: 15px;
+    text-align: center;
+    letter-spacing: 2px;
+  }
+
+  /* Stage 3: 3D Flip Book & Typewriter Box */
+  #stage-book {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    opacity: 0;
+    transition: opacity 1s ease;
+  }
+
+  /* Typewriter Message Box */
+  #message-box {
+    width: 90%;
+    max-width: 420px;
+    min-height: 95px;
+    background: rgba(255, 255, 255, 0.95);
+    color: #d81b60;
+    border-radius: 18px;
+    padding: 15px 20px;
+    margin-bottom: 25px;
+    box-shadow: 0 10px 30px rgba(255, 20, 147, 0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: 1.05rem;
+    font-weight: 700;
+    line-height: 1.4;
+    border: 3px solid #ff80ab;
+  }
+
+  /* 3D Book Container */
+  .book-container {
+    width: 260px;
+    height: 330px;
+    perspective: 1500px;
+    cursor: pointer;
+    position: relative;
+  }
+
+  .book {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.6s ease;
+  }
+
+  .page {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    top: 0;
+    left: 0;
+    background: #fff;
+    border-radius: 10px 18px 18px 10px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5), inset 0 0 15px rgba(255, 182, 193, 0.4);
+    transform-origin: left center;
+    transition: transform 0.9s cubic-bezier(0.645, 0.045, 0.355, 1);
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 15px;
+    border: 4px solid #ffb6c1;
+  }
+
+  .page.flipped {
+    transform: rotateY(-180deg);
+  }
+
+  /* Front Cover Styling */
+  .cover-front {
+    background: linear-gradient(135deg, #fff0f5, #ffe4e1);
+    text-align: center;
+  }
+
+  .cover-front .cute-hands {
+    font-size: 65px;
+    margin-bottom: 10px;
+    animation: pulse 1.5s infinite;
+  }
+
+  .cover-front h3 {
+    font-family: 'Fredoka', sans-serif;
+    color: #e91e63;
+    font-size: 1.5rem;
+  }
+
+  .cover-front p {
+    color: #888;
+    font-size: 0.85rem;
+    margin-top: 10px;
+  }
+
+  /* Photo Pages */
+  .page img {
+    width: 100%;
+    height: 82%;
+    object-fit: cover;
+    border-radius: 10px;
+    border: 2px solid #ffc1e3;
+  }
+
+  .page span {
+    margin-top: 10px;
+    color: #e91e63;
+    font-weight: 700;
+    font-size: 0.95rem;
+  }
+
+  .tap-hint {
+    margin-top: 18px;
+    font-size: 0.85rem;
+    color: #ffb6c1;
+    animation: blink 1.5s infinite;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  /* Stage 4: Video-Exact Chain Unfolding Heart */
+  #stage-collage {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+
+  #heart-wrapper {
+    position: relative;
+    width: 100%;
+    height: 100%;
+  }
+
+  #heart-wrapper.beating {
+    animation: gentleHeartFloat 3s ease-in-out infinite;
+  }
+
+  @keyframes gentleHeartFloat {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.03); }
+  }
+
+  .heart-card {
+    position: absolute;
+    border-radius: 12px;
+    border: 3px solid #ffffff;
+    background: #fff;
+    overflow: hidden;
+    box-shadow: 
+      0 0 10px rgba(255, 255, 255, 0.9),
+      0 0 22px rgba(255, 105, 180, 0.9),
+      0 0 38px rgba(255, 20, 147, 0.6);
+    will-change: transform, opacity;
+  }
+
+  .heart-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .heart-card.mini-heart-card {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #fff5f8;
+    font-size: 24px;
+  }
+</style>
+</head>
+<body>
+
+  <!-- Background Audio -->
+  <audio id="bg-music" loop>
+    <source src="music.mp3" type="audio/mpeg">
+  </audio>
+
+  <!-- Tap to Start Screen -->
+  <div id="start-overlay">
+    <div class="heart-pulse">💝</div>
+    <h2>For My Manika ❤️</h2>
+    <p>Tap anywhere to open your surprise...</p>
+  </div>
+
+  <!-- Matrix & Starry Canvas -->
+  <canvas id="bg-canvas"></canvas>
+  <canvas id="particle-canvas"></canvas>
+
+  <!-- Stage 2: Cute Character -->
+  <div id="stage-character">
+    <img src="https://media.tenor.com/b9U5Z3X8q7EAAAAi/peach-goma-love.gif" alt="Cute Birthday">
+    <h1>HAPPY BIRTHDAY<br>MANIKA! 🎂</h1>
+  </div>
+
+  <!-- Stage 3: 3D Flip Book -->
+  <div id="stage-book">
+    <div id="message-box">Tap the card to open your birthday surprise, Manika! 💖</div>
+    
+    <div class="book-container" id="book-btn">
+      <div class="book" id="book">
+        <!-- Page 5 (Back / Last Photo) -->
+        <div class="page" id="page-4" style="z-index: 1;">
+          <img src="photo4.jpg" onerror="this.src='https://images.unsplash.com/photo-1518199266791-5375a83190b7?w=400'" alt="Memory 4">
+          <span>Forever & Always ❤️</span>
+        </div>
+        <!-- Page 4 -->
+        <div class="page" id="page-3" style="z-index: 2;">
+          <img src="photo3.jpg" onerror="this.src='https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=400'" alt="Memory 3">
+          <span>My Happiness ✨</span>
+        </div>
+        <!-- Page 3 -->
+        <div class="page" id="page-2" style="z-index: 3;">
+          <img src="photo2.jpg" onerror="this.src='https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?w=400'" alt="Memory 2">
+          <span>Sweetest Smile 🌸</span>
+        </div>
+        <!-- Page 2 -->
+        <div class="page" id="page-1" style="z-index: 4;">
+          <img src="photo1.jpg" onerror="this.src='https://images.unsplash.com/photo-1529333166437-7750a6dd5a70?w=400'" alt="Memory 1">
+          <span>My Favorite Person 🥰</span>
+        </div>
+        <!-- Page 1 (Front Cover) -->
+        <div class="page cover-front" id="page-0" style="z-index: 5;">
+          <div class="cute-hands">🫶❤️</div>
+          <h3>For Manika</h3>
+          <p>Tap to flip pages ✨</p>
+        </div>
+      </div>
+    </div>
+    <div class="tap-hint" id="tap-hint">Tap the card to flip ➡️</div>
+  </div>
+
+  <!-- Stage 4: Video-Exact Heart Collage -->
+  <div id="stage-collage">
+    <div id="heart-wrapper"></div>
+  </div>
+
+<script>
+  const bgCanvas = document.getElementById('bg-canvas');
+  const bgCtx = bgCanvas.getContext('2d');
+  const pCanvas = document.getElementById('particle-canvas');
+  const pCtx = pCanvas.getContext('2d');
+
+  let width = bgCanvas.width = pCanvas.width = window.innerWidth;
+  let height = bgCanvas.height = pCanvas.height = window.innerHeight;
+
+  window.addEventListener('resize', () => {
+    width = bgCanvas.width = pCanvas.width = window.innerWidth;
+    height = bgCanvas.height = pCanvas.height = window.innerHeight;
+  });
+
+  // --- CONFIGURATION ---
+  const words = ["3", "2", "1", "HAPPY", "BIRTHDAY", "TO", "MANIKA", "❤️"];
+  
+  const loveQuotes = [
+    "Happy Birthday, Manika! Every day with you feels like a beautiful dream come true. 💖",
+    "You are my favorite notification, my safest place, and the sweetest part of my life. 🥰",
+    "Thank you for filling my world with endless smiles and love. Keep shining always, my love! ✨",
+    "No matter how many birthdays come and go, my heart will always belong to you. I love you! ❤️"
+  ];
+
+  // Photos list for the Heart Collage
+  const collagePhotos = [
+    "photo1.jpg", "photo2.jpg", "photo3.jpg", "photo4.jpg",
+    "photo5.jpg", "photo6.jpg", "photo7.jpg", "photo8.jpg"
+  ];
+  const fallbackImg = "https://images.unsplash.com/photo-1518199266791-5375a83190b7?w=300";
+
+  // --- BACKGROUND MODES: 'matrix' or 'stars' ---
+  let bgMode = 'matrix';
+  const matrixChars = "MANIKA❤️01✨HAPPYBIRTHDAY";
+  const fontSize = 16;
+  let columns = Math.floor(width / fontSize);
+  let drops = Array(columns).fill(1);
+
+  const stars = Array.from({ length: 130 }, () => ({
+    x: Math.random() * width,
+    y: Math.random() * height,
+    r: Math.random() * 2 + 0.5,
+    alpha: Math.random(),
+    speed: Math.random() * 0.02 + 0.005
+  }));
+
+  function drawBackground() {
+    if (bgMode === 'matrix') {
+      bgCtx.fillStyle = "rgba(5, 2, 8, 0.12)";
+      bgCtx.fillRect(0, 0, width, height);
+      bgCtx.fillStyle = "#ff4da6";
+      bgCtx.font = fontSize + "px monospace";
+
+      for (let i = 0; i < drops.length; i++) {
+        const text = matrixChars[Math.floor(Math.random() * matrixChars.length)];
+        bgCtx.fillText(text, i * fontSize, drops[i] * fontSize);
+        if (drops[i] * fontSize > height && Math.random() > 0.975) {
+          drops[i] = 0;
+        }
+        drops[i]++;
+      }
+    } else {
+      bgCtx.fillStyle = "#06030d";
+      bgCtx.fillRect(0, 0, width, height);
+      stars.forEach(s => {
+        s.alpha += s.speed;
+        if (s.alpha > 1 || s.alpha < 0.1) s.speed *= -1;
+        bgCtx.beginPath();
+        bgCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        bgCtx.fillStyle = `rgba(255, 220, 240, ${s.alpha})`;
+        bgCtx.fill();
+      });
+    }
+    requestAnimationFrame(drawBackground);
+  }
+  drawBackground();
+
+  // --- PARTICLE TEXT ENGINE ---
+  let particles = [];
+  const particleCount = 900;
+
+  class Particle {
+    constructor() {
+      this.x = Math.random() * width;
+      this.y = Math.random() * height;
+      this.tx = this.x;
+      this.ty = this.y;
+      this.size = Math.random() * 2.5 + 1.5;
+      this.color = Math.random() > 0.3 ? "#ff69b4" : "#ffb6c1";
+    }
+    update() {
+      this.x += (this.tx - this.x) * 0.12;
+      this.y += (this.ty - this.y) * 0.12;
+    }
+    draw() {
+      pCtx.fillStyle = this.color;
+      pCtx.beginPath();
+      pCtx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+      pCtx.fill();
+    }
+  }
+
+  for (let i = 0; i < particleCount; i++) particles.push(new Particle());
+
+  function setWordTargets(word) {
+    const offCanvas = document.createElement('canvas');
+    const offCtx = offCanvas.getContext('2d');
+    offCanvas.width = width;
+    offCanvas.height = height;
+
+    const fSize = Math.min(width / (word.length * 0.75), 130);
+    offCtx.font = `bold ${fSize}px 'Fredoka', sans-serif`;
+    offCtx.fillStyle = "#fff";
+    offCtx.textAlign = "center";
+    offCtx.textBaseline = "middle";
+    offCtx.fillText(word, width / 2, height / 2);
+
+    const imgData = offCtx.getImageData(0, 0, width, height).data;
+    const targets = [];
+    const gap = 5;
+
+    for (let y = 0; y < height; y += gap) {
+      for (let x = 0; x < width; x += gap) {
+        if (imgData[(y * width + x) * 4 + 3] > 128) {
+          targets.push({ x, y });
+        }
+      }
+    }
+
+    particles.forEach((p, i) => {
+      if (targets.length > 0) {
+        const t = targets[i % targets.length];
+        p.tx = t.x + (Math.random() - 0.5) * 3;
+        p.ty = t.y + (Math.random() - 0.5) * 3;
+      }
+    });
+  }
+
+  let runParticles = false;
+  function animateParticles() {
+    if (!runParticles) return;
+    pCtx.clearRect(0, 0, width, height);
+    particles.forEach(p => {
+      p.update();
+      p.draw();
+    });
+    requestAnimationFrame(animateParticles);
+  }
+
+  // --- SEQUENCE CONTROLLER ---
+  document.getElementById('start-overlay').addEventListener('click', function() {
+    this.style.opacity = '0';
+    setTimeout(() => this.style.display = 'none', 800);
+
+    const music = document.getElementById('bg-music');
+    music.play().catch(() => {});
+
+    startIntroSequence();
+  });
+
+  function startIntroSequence() {
+    runParticles = true;
+    animateParticles();
+
+    let idx = 0;
+    setWordTargets(words[idx]);
+
+    const interval = setInterval(() => {
+      idx++;
+      if (idx < words.length) {
+        setWordTargets(words[idx]);
+      } else {
+        clearInterval(interval);
+        setTimeout(startStageCharacter, 1200);
+      }
+    }, 1300);
+  }
+
+  function startStageCharacter() {
+    runParticles = false;
+    pCtx.clearRect(0, 0, width, height);
+    bgMode = 'stars';
+
+    const charStage = document.getElementById('stage-character');
+    charStage.style.display = 'flex';
+    setTimeout(() => charStage.style.opacity = '1', 50);
+
+    setTimeout(() => {
+      charStage.style.opacity = '0';
+      setTimeout(() => {
+        charStage.style.display = 'none';
+        startStageBook();
+      }, 900);
+    }, 3800);
+  }
+
+  // --- STAGE 3: 3D FLIP BOOK & TYPEWRITER ---
+  let currentPage = 0;
+  const totalPages = 5;
+  let typingTimer;
+
+  function typeWriter(text) {
+    clearTimeout(typingTimer);
+    const box = document.getElementById('message-box');
+    box.innerHTML = "";
+    let i = 0;
+    function type() {
+      if (i < text.length) {
+        box.innerHTML += text.charAt(i);
+        i++;
+        typingTimer = setTimeout(type, 35);
+      }
+    }
+    type();
+  }
+
+  function startStageBook() {
+    const bookStage = document.getElementById('stage-book');
+    bookStage.style.display = 'flex';
+    setTimeout(() => bookStage.style.opacity = '1', 50);
+  }
+
+  document.getElementById('book-btn').addEventListener('click', () => {
+    if (currentPage < totalPages - 1) {
+      const pageEl = document.getElementById(`page-${currentPage}`);
+      pageEl.classList.add('flipped');
+      pageEl.style.zIndex = currentPage + 1;
+
+      if (loveQuotes[currentPage]) {
+        typeWriter(loveQuotes[currentPage]);
+      }
+      currentPage++;
+
+      if (currentPage === totalPages - 1) {
+        document.getElementById('tap-hint').innerText = "Tap one more time for final surprise ❤️";
+      }
+    } else {
+      const bookStage = document.getElementById('stage-book');
+      bookStage.style.opacity = '0';
+      setTimeout(() => {
+        bookStage.style.display = 'none';
+        startVideoExactHeart();
+      }, 900);
+    }
+  });
+
+  // --- STAGE 4: EXACT VIDEO CHAIN-UNFOLDING HEART ---
+  function startVideoExactHeart() {
+    const container = document.getElementById('stage-collage');
+    const wrapper = document.getElementById('heart-wrapper');
+    container.style.display = 'flex';
+
+    // Exact path coordinates matching frames 0:34 -> 0:39 in the video:
+    // Index 0 stays in the exact center (Hero Photo).
+    // Indices 1..20 peel off one by one from the center, wrapping clockwise around the heart perimeter!
+    const heartPath = [
+      { x:  0.00, y: -0.15, z: 50 }, // 0: Center Hero Photo
+      { x: -0.85, y: -0.35, z: 45 }, // 1: Peels left-up from center
+      { x: -1.15, y: -1.15, z: 44 }, // 2: Top-left inner curve
+      { x: -0.75, y: -1.95, z: 43 }, // 3: Top-left peak
+      { x:  0.00, y: -1.45, z: 42 }, // 4: Center top dip (V)
+      { x:  0.80, y: -1.95, z: 41 }, // 5: Top-right peak
+      { x:  1.45, y: -1.75, z: 40 }, // 6: Upper-right curve
+      { x:  1.95, y: -1.15, z: 39 }, // 7: Outer-right top
+      { x:  2.25, y: -0.45, z: 38 }, // 8: Outer-right mid
+      { x:  2.05, y:  0.25, z: 37 }, // 9: Outer-right lower
+      { x:  1.55, y:  0.85, z: 36 }, // 10: Lower-right slope 1
+      { x:  1.05, y:  1.35, z: 35 }, // 11: Lower-right slope 2
+      { x:  0.55, y:  1.85, z: 34 }, // 12: Bottom-right near tip
+      { x:  0.00, y:  2.35, z: 33 }, // 13: Bottom Heart Tip
+      { x: -0.55, y:  1.85, z: 32 }, // 14: Bottom-left near tip
+      { x: -1.05, y:  1.35, z: 31 }, // 15: Lower-left slope 2 (mini heart card in video)
+      { x: -1.55, y:  0.85, z: 30 }, // 16: Lower-left slope 1
+      { x: -2.05, y:  0.25, z: 29 }, // 17: Outer-left lower
+      { x: -2.25, y: -0.45, z: 28 }, // 18: Outer-left mid
+      { x: -1.95, y: -1.15, z: 27 }, // 19: Outer-left top
+      { x: -1.45, y: -1.75, z: 26 }  // 20: Upper-left curve completing the heart
+    ];
+
+    const unit = Math.min(width, height) * 0.145;
+    const cardSize = unit * 1.18;
+    const cx = width / 2;
+    const cy = height / 2;
+
+    // Create all cards stacked at exact center, tiny at first (like 0:33.6 in video)
+    const cardElements = heartPath.map((pt, idx) => {
+      const card = document.createElement('div');
+      card.className = 'heart-card';
+      card.style.width = `${cardSize}px`;
+      card.style.height = `${cardSize}px`;
+      card.style.left = `${cx - cardSize / 2}px`;
+      card.style.top = `${cy - cardSize / 2}px`;
+      card.style.zIndex = pt.z;
+      card.style.opacity = '0';
+      card.style.transform = 'scale(0.08)';
+
+      // Index 15 is the cute white card with small pink heart like in the video (0:37)
+      if (idx === 15) {
+        card.classList.add('mini-heart-card');
+        card.innerHTML = '💗';
+      } else {
+        const img = document.createElement('img');
+        img.src = collagePhotos[idx % collagePhotos.length];
+        img.onerror = function() { this.src = fallbackImg; };
+        card.appendChild(img);
+      }
+
+      wrapper.appendChild(card);
+      return { el: card, target: pt, idx };
+    });
+
+    // Animate frame-by-frame using requestAnimationFrame so every card follows the chain smoothly!
+    const startTime = performance.now();
+
+    function animateChain(now) {
+      const elapsed = (now - startTime) / 1000; // seconds
+
+      cardElements.forEach(({ el, target, idx }) => {
+        // Phase 1 (0.0s - 0.6s): Center dot zooms in from tiny square to full size
+        if (idx === 0) {
+          const zoomProgress = Math.min(elapsed / 0.65, 1);
+          const easeZoom = 1 - Math.pow(1 - zoomProgress, 3);
+          const scale = 0.12 + 0.88 * easeZoom;
+          el.style.opacity = Math.min(elapsed / 0.2, 1);
+          el.style.transform = `translate3d(${target.x * unit}px, ${target.y * unit}px, 0) scale(${scale})`;
+          return;
+        }
+
+        // Phase 2 (0.45s onwards): Cards peel out one by one in a continuous snake/chain!
+        // Each card starts moving 0.11s after the previous one, and travels along the path of preceding cards
+        const cardStart = 0.45 + (idx - 1) * 0.11;
+        const travelDuration = 1.15;
+
+        if (elapsed < cardStart) {
+          // Waiting inside the center stack behind the hero photo
+          el.style.opacity = elapsed > 0.35 ? '1' : '0';
+          el.style.transform = `translate3d(0px, ${-0.15 * unit}px, 0) scale(0.92)`;
+        } else {
+          const rawT = Math.min((elapsed - cardStart) / travelDuration, 1);
+          // Smooth ease-out curve
+          const t = 1 - Math.pow(1 - rawT, 2.4);
+
+          // Interpolate along the chain path (0 -> 1 -> 2 -> ... -> idx) so it flows like a ribbon/snake!
+          const exactPosIndex = t * idx;
+          const segIndex = Math.min(Math.floor(exactPosIndex), idx - 1);
+          const segFrac = exactPosIndex - segIndex;
+
+          const pStart = heartPath[segIndex];
+          const pEnd = heartPath[segIndex + 1];
+
+          const curX = (pStart.x + (pEnd.x - pStart.x) * segFrac) * unit;
+          const curY = (pStart.y + (pEnd.y - pStart.y) * segFrac) * unit;
+
+          el.style.opacity = '1';
+          el.style.transform = `translate3d(${curX}px, ${curY}px, 0) scale(1)`;
+        }
+      });
+
+      const totalAnimDuration = 0.45 + (cardElements.length - 1) * 0.11 + 1.2;
+      if (elapsed < totalAnimDuration) {
+        requestAnimationFrame(animateChain);
+      } else {
+        // Gentle floating pulse once fully formed
+        wrapper.classList.add('beating');
+      }
+    }
+
+    requestAnimationFrame(animateChain);
+  }
+</script>
+</body>
+</html>
